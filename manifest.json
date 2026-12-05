@@ -1,6 +1,6 @@
 {
-  "name": "OFA – Mulimix",
-  "short_name": "OFA",
+  "name": "Mulimix",
+  "short_name": "Mulimix",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
