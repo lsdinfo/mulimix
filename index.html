@@ -45,12 +45,13 @@ td.note{grid-column:1/-1;font-size:.86rem;color:var(--mut)}
 .tag{display:inline-block;background:#e3effb;color:var(--p);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
 #hnote{background:#f3f7fb;border-radius:12px;padding:8px 12px;margin:12px 0 4px}
 ul.note{padding-left:34px}ul.note li{margin-bottom:8px;font-size:.92rem;color:var(--tx)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#f3f7fb;border-radius:12px;padding:10px}.tile b{display:block;font-size:1.3rem;color:var(--p)}.tile span{font-size:.78rem;color:var(--mut)}.alert{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.9rem;font-weight:600}.alert.w{background:#fff4e5;color:#7a4b00;border-left:4px solid #e69500}.alert.e{background:#fdecea;color:#8a1c13;border-left:4px solid #c62828}
 .warn{background:#fff4e5;border-left:4px solid #e69500;padding:8px;font-size:.85rem;border-radius:8px}
 @media (prefers-color-scheme:dark){
 :root{--bg:#0f141b;--tx:#e6ebf2;--mut:#98a5b6;--ln:#26303c;--p:#7db7f0;--p2:#1a73c8}
 .card{background:#1a212b;box-shadow:none}
 input,select{background:#10161d;border-color:#33404f}
-label.chk,#hnote{background:#222c38}
+label.chk,#hnote,.tile{background:#222c38}.alert.w{background:#3a2e17;color:#ffd699}.alert.e{background:#3d1d1a;color:#ffb4ab}
 .big{color:#ff8a80}.tag{background:#22344a}
 header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 #chip{background:#10161d;color:#9fd0ff}
@@ -71,10 +72,11 @@ header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 <select id="fac"><option value="1">100% – standard</option><option value="0.75">75%</option><option value="0.5">50% – anziano/fragile</option><option value="0.35">35%</option></select></div>
 <div><label for="indml">Induzione (ml/10 kg, 1–1,5)</label><input type="number" id="indml" min="1" max="1.5" step="0.05" value="1.25" inputmode="decimal"></div>
 </div>
-<p class="note" id="hnote"></p>
+<p class="note" id="hnote"></p><div id="alerts"></div>
 <label class="chk"><input type="checkbox" id="anx"> Paziente ansioso</label>
 </div>
 
+<div class="card pt"><h2>Riepilogo</h2><div id="sum" class="tiles"></div></div>
 <div class="card"><h2>1. Preparazione siringhe</h2><div id="prep"></div></div>
 <div class="card"><h2>2. Pre-carico (10–20 min prima dell'induzione)</h2><div id="load"></div></div>
 <div class="card"><h2>3. Induzione</h2><div id="ind"></div></div>
@@ -110,10 +112,21 @@ function calc(){
     $('hnote').innerHTML=`<b>${fm==='devine'?'IBW':'LBW'} usato per i calcoli: ${f(kg)} kg</b> (peso reale ${f(actual)} kg, BMI ${f(bmi)}; formula: ${$('fml').selectedOptions[0].text})`;
   } else $('hnote').innerHTML=`<b>Peso usato per i calcoli: ${f(kg)} kg</b> (peso reale: inserisci altezza e sesso per calcolare il LBW)`;
   const fac=parseFloat($('fac').value);
+  const al=[];
+  if(!(actual>=30&&actual<=250))al.push(['e','Peso fuori range (30–250 kg): controlla il valore inserito.']);
+  if(!(h>0))al.push(['w','Altezza non inserita: i calcoli usano il peso reale. Nei pazienti obesi questo può portare a un sovradosaggio: inserisci altezza e sesso per il LBW.']);
+  else if(h<120||h>220)al.push(['e','Altezza fuori range (120–220 cm): controlla il valore inserito.']);
+  else if(actual/((h/100)**2)>=30)al.push(['w','BMI ≥ 30: dosi calcolate su '+($('fml').value==='devine'?'IBW':'LBW')+', non sul peso reale.']);
+  $('alerts').innerHTML=al.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
   $('chip').textContent=(h>100?($('fml').value==='devine'?'IBW ':'LBW '):'Peso ')+f(kg)+' kg';
   const s=kg/10, ket=false;
+  const loadMcg0=Math.min(30,Math.max(10,0.25*kg))*fac;
+  let ir0=parseFloat(String($('indml').value).replace(',','.'));
+  if(!(ir0>=1)) ir0=1; if(ir0>1.5) ir0=1.5;
   const ketMg=0.1*kg*fac*(ket?0.5:1);
   const mixDose=(ml,u='')=>{const q=ml/MIXV;return 'contiene: dexmed '+f(50*q,1)+' mcg, lidocaina '+f(500*q,0)+' mg, '+(ket?'S-ketamina ':'ketamina ')+f((ket?25:50)*q,1)+' mg, Mg '+f(2500*q,0)+' mg'+u;};
+  const tile=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
+  $('sum').innerHTML=tile(f(loadMcg0/4)+' ml','Pre-carico Dexdor (siringa 4 mcg/ml)')+tile(f(ir0*s*fac*K)+' ml','Induzione Mulimix')+tile(f(s*fac*K)+' ml/h','Mantenimento')+tile(f(0.5*s*fac*K)+'–'+f(s*fac*K)+' ml','Bolo rescue')+tile('50 mg = 1 ml','Ketamina pre-incisione')+tile(f(0.5*s*fac*K)+' ml/h','PACU');
   $('prep').innerHTML=(($('anx').checked)?`<p><span class="tag">Premedicazione</span> Clonidina 150 mcg po oppure e.v. (dose e.v. da confermare)</p>`:'')+
   tbl([
     row('Siringa 1 "Dexdor load" 5 ml','20 mcg','0,2 ml di Dexdor (fiala 200 mcg/2 ml = 100 mcg/ml) portati a 5 ml con NaCl → 4 mcg/ml'),
@@ -124,7 +137,7 @@ function calc(){
     row('&nbsp;&nbsp;Lidocaina','500 mg','25 ml di lidocaina 2%'),
     row('&nbsp;&nbsp;Solfato di Mg','2500 mg','25 ml (fiale da 1 g/10 ml = 100 mg/ml)'),
       ]);
-  const loadMcg=Math.min(30,Math.max(10,0.25*kg))*fac;
+  const loadMcg=loadMcg0;
   $('load').innerHTML=tbl([
     row('Dexmedetomidina 0,25 mcg/kg LBW',`<span class="big">${f(loadMcg/4)} ml</span> <small>(${f(loadMcg)} mcg)</small>`,`siringa 4 mcg/ml (range 10–30 mcg; età, sedazione, PA!)`),
     row('Desametasone','8 mg',''),
