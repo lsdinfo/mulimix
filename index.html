@@ -94,7 +94,7 @@ header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 <li>Interventi brevi (&lt;2 h): infusione ridotta o omessa, solo boli.</li>
 <li>Obesi: dosare su LBW/IBW.</li>
 <li>Tenere pronti metoprololo, efedrina, fenilefrina.</li>
-<li>Associare blocco loco-regionale/infiltrazione ove possibile. Attenzione: chirocaina liposomiale + lidocaina e.v. → rischio tossicità.</li>
+<li>Associare blocco loco-regionale/infiltrazione ove possibile. Attenzione: chirocaina liposomiale e lidocaina e.v. insieme possono causare tossicità da anestetico locale. Ridurre la lidocaina!</li>
 </ul></div>
 <p class="note" style="text-align:center;margin:16px 0">Protocollo OFAM (opioid free general anesthesia mixture) – Mulimix, multimodal anaesthesia sviluppata da Jan Mulier MD PhD e Igor Zadonsky MD. Prima edizione 2010, ultimo aggiornamento novembre 2024. Altre informazioni: www.publicationslist.org/jan.mulier<br>Adattamento italiano e calcolatore sviluppati da Daniele Santagati.<br><b>Solo supporto decisionale per personale sanitario: verificare sempre le dosi. Le voci "da confermare" non provengono dal protocollo originale.</b></p>
 </main>
@@ -177,7 +177,7 @@ function calc(){
     row('Paracetamolo (eventualmente)','1 g','se non già dato nel precarico; infusione rapida, attenzione ipotensione'),
     row('FANS (eventualmente)','','se non già dati nel precarico: Ketoprofene 1 fl / Diclofenac 75 mg / Ketorolac 30 mg'),
     row('Infiltrazione ferita a fine intervento: ropivacaina','max '+f(3*kg,0)+' mg','3 mg/kg LBW (1% = 10 mg/ml → '+f(3*kg/10,1)+' ml)'),
-    row('oppure L-bupivacaina (Chirocaina)','','<b>Attenzione:</b> la chirocaina liposomiale può rilasciarsi in dose tossica per effetto della lidocaina e.v. Adattare la dose di lidocaina.')
+    row('oppure L-bupivacaina (Chirocaina)','','<b>Attenzione:</b> con la chirocaina liposomiale, la lidocaina e.v. può far rilasciare l'anestetico locale tutto in una volta, fino a dosi tossiche. Ridurre la dose di lidocaina!')
   ]);
   $('pacu').innerHTML=tbl([
     row('Mulimix 0,5 ml/10 kg/h',`<span class="big">${f(0.5*s*fac*K)} ml/h</span>`,mixDose(0.5*s*fac*K,' ogni ora')+'; fino a fine siringa o dimissione PACU'),
