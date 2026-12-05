@@ -177,7 +177,7 @@ function calc(){
     row('Paracetamolo (eventualmente)','1 g','se non già dato nel precarico; infusione rapida, attenzione ipotensione'),
     row('FANS (eventualmente)','','se non già dati nel precarico: Ketoprofene 1 fl / Diclofenac 75 mg / Ketorolac 30 mg'),
     row('Infiltrazione ferita a fine intervento: ropivacaina','max '+f(3*kg,0)+' mg','3 mg/kg LBW (1% = 10 mg/ml → '+f(3*kg/10,1)+' ml)'),
-    row('oppure L-bupivacaina (Chirocaina)','','<b>Attenzione:</b> con la chirocaina liposomiale, la lidocaina e.v. può far rilasciare l'anestetico locale tutto in una volta, fino a dosi tossiche. Ridurre la dose di lidocaina!')
+    row('oppure L-bupivacaina (Chirocaina)','','<b>Attenzione:</b> con la chirocaina liposomiale, la lidocaina e.v. può far rilasciare l\'anestetico locale tutto in una volta, fino a dosi tossiche. Ridurre la dose di lidocaina!')
   ]);
   $('pacu').innerHTML=tbl([
     row('Mulimix 0,5 ml/10 kg/h',`<span class="big">${f(0.5*s*fac*K)} ml/h</span>`,mixDose(0.5*s*fac*K,' ogni ora')+'; fino a fine siringa o dimissione PACU'),
