@@ -45,6 +45,7 @@ td.note{grid-column:1/-1;font-size:.86rem;color:var(--mut)}
 .tag{display:inline-block;background:#e3effb;color:var(--p);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
 #hnote{background:#f3f7fb;border-radius:12px;padding:8px 12px;margin:12px 0 4px}
 ul.note{padding-left:34px}ul.note li{margin-bottom:8px;font-size:.92rem;color:var(--tx)}
+button#reset{width:100%;min-height:48px;margin-top:10px;border:2px solid var(--p);background:transparent;color:var(--p);font-size:1rem;font-weight:700;border-radius:12px;font-family:inherit}button#reset:active{background:var(--p);color:#fff}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:#f3f7fb;border-radius:12px;padding:10px}.tile b{display:block;font-size:1.3rem;color:var(--p)}.tile span{font-size:.78rem;color:var(--mut)}.alert{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.9rem;font-weight:600}.alert.w{background:#fff4e5;color:#7a4b00;border-left:4px solid #e69500}.alert.e{background:#fdecea;color:#8a1c13;border-left:4px solid #c62828}
 .warn{background:#fff4e5;border-left:4px solid #e69500;padding:8px;font-size:.85rem;border-radius:8px}
 @media (prefers-color-scheme:dark){
@@ -74,6 +75,7 @@ header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 </div>
 <p class="note" id="hnote"></p><div id="alerts"></div>
 <label class="chk"><input type="checkbox" id="anx"> Paziente ansioso</label>
+<button type="button" id="reset">Nuovo paziente</button>
 </div>
 
 <div class="card pt"><h2>Riepilogo</h2><div id="sum" class="tiles"></div></div>
@@ -119,21 +121,21 @@ function calc(){
   else if(actual/((h/100)**2)>=30)al.push(['w','BMI ≥ 30: dosi calcolate su '+($('fml').value==='devine'?'IBW':'LBW')+', non sul peso reale.']);
   $('alerts').innerHTML=al.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
   $('chip').textContent=(h>100?($('fml').value==='devine'?'IBW ':'LBW '):'Peso ')+f(kg)+' kg';
-  const s=kg/10, ket=false;
+  const s=kg/10;
   const loadMcg0=Math.min(30,Math.max(10,0.25*kg))*fac;
   let ir0=parseFloat(String($('indml').value).replace(',','.'));
   if(!(ir0>=1)) ir0=1; if(ir0>1.5) ir0=1.5;
-  const ketMg=0.1*kg*fac*(ket?0.5:1);
-  const mixDose=(ml,u='')=>{const q=ml/MIXV;return 'contiene: dexmed '+f(50*q,1)+' mcg, lidocaina '+f(500*q,0)+' mg, '+(ket?'S-ketamina ':'ketamina ')+f((ket?25:50)*q,1)+' mg, Mg '+f(2500*q,0)+' mg'+u;};
+  const ketMg=0.1*kg*fac;
+  const mixDose=(ml,u='')=>{const q=ml/MIXV;return 'contiene: dexmed '+f(50*q,1)+' mcg, lidocaina '+f(500*q,0)+' mg, '+'ketamina '+f(50*q,1)+' mg, Mg '+f(2500*q,0)+' mg'+u;};
   const tile=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
   $('sum').innerHTML=tile(f(loadMcg0/4)+' ml','Pre-carico Dexdor (siringa 4 mcg/ml)')+tile(f(ir0*s*fac*K)+' ml','Induzione Mulimix')+tile(f(s*fac*K)+' ml/h','Mantenimento')+tile(f(0.5*s*fac*K)+'–'+f(s*fac*K)+' ml','Bolo rescue')+tile('50 mg = 1 ml','Ketamina pre-incisione')+tile(f(0.5*s*fac*K)+' ml/h','PACU');
   $('prep').innerHTML=(($('anx').checked)?`<p><span class="tag">Premedicazione</span> Clonidina 150 mcg po oppure e.v. (dose e.v. da confermare)</p>`:'')+
   tbl([
     row('Siringa 1 "Dexdor load" 5 ml','20 mcg','0,2 ml di Dexdor (fiala 200 mcg/2 ml = 100 mcg/ml) portati a 5 ml con NaCl → 4 mcg/ml'),
-    row('Siringa 2 Ketamina',ket?'1 ml S-ketamina 25 mg/ml':'1 ml ketamina pura 50 mg/ml',ket?'25 mg':'50 mg'),
+    row('Siringa 2 Ketamina','1 ml ketamina pura 50 mg/ml','50 mg'),
     row('Siringa 3 Mulimix (senza NaCl)','','volume finale ≈ 51,5 ml: si accetta di superare di poco i 50 ml (concentrazioni ~97% del protocollo)'),
     row('&nbsp;&nbsp;Dexmedetomidina','50 mcg','0,5 ml di Dexdor non diluito (100 mcg/ml)'),
-    row('&nbsp;&nbsp;'+(ket?'S-ketamina':'Ketamina'),ket?'25 mg = 1 ml (25 mg/ml)':'50 mg = 1 ml di ketamina pura (50 mg/ml)',''),
+    row('&nbsp;&nbsp;Ketamina','50 mg = 1 ml di ketamina pura (50 mg/ml)',''),
     row('&nbsp;&nbsp;Lidocaina','500 mg','25 ml di lidocaina 2%'),
     row('&nbsp;&nbsp;Solfato di Mg','2500 mg','25 ml (fiale da 1 g/10 ml = 100 mg/ml)'),
       ]);
@@ -150,13 +152,13 @@ function calc(){
   let ind=[row('Mulimix '+String(ir).replace('.',',')+' ml/10 kg',`<span class="big">${f(im)} ml</span>`,'range '+f(s*fac*K)+'–'+f(1.5*s*fac*K)+' ml (1–1,5 ml/10 kg)'),
     row('&nbsp;&nbsp;Dexmedetomidina',f(50*q,1)+' mcg',''),
     row('&nbsp;&nbsp;Lidocaina',f(500*q,0)+' mg',''),
-    row('&nbsp;&nbsp;'+(ket?'S-ketamina':'Ketamina'),f((ket?25:50)*q,1)+' mg',''),
+    row('&nbsp;&nbsp;Ketamina',f(50*q,1)+' mg',''),
     row('&nbsp;&nbsp;Solfato di Mg',f(2500*q,0)+' mg',''),
     row('Poi: Propofol','','titolare sull\'effetto (dose ridotta dalla Mulimix)'),
     row('Poi: Rocuronio','','con monitoraggio TOF')];
   $('ind').innerHTML=tbl(ind);
   $('inc').innerHTML=tbl([
-    row((ket?'S-ketamina':'Ketamina')+' prima dell\'incisione',ket?'12,5–25 mg':'50 mg = 1 ml (50 mg/ml)','ripetere per ogni incisione cutanea; si può dare metà in induzione'),
+    row('Ketamina prima dell\'incisione','50 mg = 1 ml (50 mg/ml)','ripetere per ogni incisione cutanea; si può dare metà in induzione'),
     row('Infiltrazione lidocaina 1% pre-incisione','max 200 mg = 20 ml','ridurre infusione se necessario'),
     row('Opzionali','','Desametasone/betametasone 10 mg o Solumedrol 40 mg'+'; droperidolo 0,625–1,25 mg; Mg extra 40 mg/kg ('+f(40*kg,0)+' mg) se PA alta')
   ]);
@@ -165,7 +167,7 @@ function calc(){
     row('B. oppure boli orari','',''),
     row('&nbsp;&nbsp;Dexmedetomidina',f(0.1*kg*fac,2)+' mcg/h','0,1 mcg/kg/h'),
     row('&nbsp;&nbsp;Lidocaina',f(kg*fac,0)+' mg/h','1 mg/kg/h'),
-    row('&nbsp;&nbsp;'+(ket?'S-ketamina':'Ketamina'),f(ketMg,1)+' mg/h'+(ket?'':' = '+f(ketMg/50,3)+' ml/h'),'0,1 mg/kg/h'),
+    row('&nbsp;&nbsp;Ketamina',f(ketMg,1)+' mg/h = '+f(ketMg/50,3)+' ml/h','0,1 mg/kg/h'),
     row('&nbsp;&nbsp;Solfato di Mg',f(5*kg*fac,0)+' mg/h','5 mg/kg/h'),
     row('Bolo di rescue (spike EMG)',f(0.5*s*fac*K)+'–'+f(s*fac*K)+' ml','oppure Dexmedetomidina 5–10 mcg')
   ]);
@@ -180,7 +182,7 @@ function calc(){
     row('Mulimix 0,5 ml/10 kg/h',`<span class="big">${f(0.5*s*fac*K)} ml/h</span>`,mixDose(0.5*s*fac*K,' ogni ora')+'; fino a fine siringa o dimissione PACU'),
     row('&nbsp;&nbsp;Dexmedetomidina',f(0.05*kg*fac,2)+' mcg/h','0,05 mcg/kg/h'),
     row('&nbsp;&nbsp;Lidocaina',f(0.5*kg*fac,1)+' mg/h','0,5 mg/kg/h'),
-    row('&nbsp;&nbsp;'+(ket?'S-ketamina':'Ketamina'),f(0.05*kg*fac*(ket?0.5:1),2)+' mg/h','0,05 mg/kg/h'),
+    row('&nbsp;&nbsp;Ketamina',f(0.05*kg*fac,2)+' mg/h','0,05 mg/kg/h'),
     row('&nbsp;&nbsp;Solfato di Mg',f(2.5*kg*fac,1)+' mg/h','2,5 mg/kg/h'),
     row('Analgesia insufficiente','','bolo '+f(K)+' ml Mulimix; clonidina 75 mcg (max 2×/die); oppioide: morfina 2–5 mg e.v.'),
     row('Post-PACU','','Paracetamolo, FANS; morfina rescue'),
@@ -190,6 +192,7 @@ function calc(){
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
 calc();
+$('reset').addEventListener('click',()=>{$('kg').value=70;$('h').value='';$('sex').value='m';$('fml').value='jan';$('fac').value='1';$('indml').value='1.25';$('anx').checked=false;calc();scrollTo({top:0})});
 document.querySelectorAll('.card:not(.pt)>h2').forEach(h=>h.addEventListener('click',()=>h.parentNode.classList.toggle('closed')));
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
