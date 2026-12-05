@@ -84,7 +84,7 @@ header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 <div class="card"><h2>7. PACU e post-PACU</h2><div id="pacu"></div></div>
 <div class="card"><h2>Promemoria</h2>
 <ul class="note">
-<li>Monitorare EMG (BIS) e ANI/NOL: se spike EMG, ANI &lt; 40 o NOL &gt; 20 → bolo Mulimix 0,5–1 ml/10 kg o Dexmedetomidina 5–10 mcg.</li>
+<li>Monitorare EMG (BIS): se spike EMG → bolo Mulimix 0,5–1 ml/10 kg o Dexmedetomidina 5–10 mcg.</li>
 <li>FC ↑: bolo extra e aumentare infusione. FC ↓: ridurre infusione. Tachicardia pre-chirurgia: bolo 0,5–1 ml/10 kg.</li>
 <li>Interventi brevi (&lt;2 h): infusione ridotta o omessa, solo boli.</li>
 <li>Obesi: dosare su LBW/IBW.</li>
@@ -154,7 +154,7 @@ function calc(){
     row('&nbsp;&nbsp;Lidocaina',f(kg*fac,0)+' mg/h','1 mg/kg/h'),
     row('&nbsp;&nbsp;'+(ket?'S-ketamina':'Ketamina'),f(ketMg,1)+' mg/h'+(ket?'':' = '+f(ketMg/50,3)+' ml/h'),'0,1 mg/kg/h'),
     row('&nbsp;&nbsp;Solfato di Mg',f(5*kg*fac,0)+' mg/h','5 mg/kg/h'),
-    row('Bolo di rescue (spike EMG, ANI&lt;40, NOL&gt;20)',f(0.5*s*fac*K)+'–'+f(s*fac*K)+' ml','oppure Dexmedetomidina 5–10 mcg')
+    row('Bolo di rescue (spike EMG)',f(0.5*s*fac*K)+'–'+f(s*fac*K)+' ml','oppure Dexmedetomidina 5–10 mcg')
   ]);
   $('end').innerHTML=tbl([
     row('Stop Mulimix','',''),
