@@ -69,7 +69,7 @@ header{background:linear-gradient(135deg,#0b3a68,#13589b)}
 <div><label for="kg">Peso reale (kg) – quello in cartella</label><input id="kg" type="number" inputmode="decimal" value="70" min="20" max="250"></div>
 <div><label for="h">Altezza (cm)</label><input id="h" type="number" inputmode="decimal" placeholder="es. 175"></div>
 <div><label for="sex">Sesso</label><select id="sex"><option value="m">M</option><option value="f">F</option></select></div>
-<div><label for="fml">Formula LBW</label><select id="fml"><option value="jan">Janmahasatian</option><option value="hume">Hume</option><option value="boer">Boer</option><option value="james">James</option><option value="devine">IBW (Devine)</option></select></div>
+<div><label for="fml">Formula LBW</label><select id="fml"><option value="jan">Janmahasatian</option><option value="hume">Hume</option><option value="boer">Boer</option><option value="james">James</option></select></div>
 <div><label for="fac">Fattore dose (età/fragilità)</label>
 <select id="fac"><option value="1">100% – standard</option><option value="0.75">75%</option><option value="0.5">50% – anziano/fragile</option><option value="0.35">35%</option></select></div>
 <div><label for="indml">Induzione (ml/10 kg, 1–1,5)</label><input type="number" id="indml" min="1" max="1.5" step="0.05" value="1.25" inputmode="decimal"></div>
@@ -111,17 +111,17 @@ function calc(){
   let kg=actual;
   if(h>100){
     const bmi=actual/((h/100)**2), m=$('sex').value==='m';
-    const fm=$('fml').value,H=h;kg={jan:()=>9270*actual/((m?6680:8780)+(m?216:244)*bmi),hume:()=>m?0.3281*actual+0.33929*H-29.5336:0.29569*actual+0.41813*H-43.2933,boer:()=>m?0.407*actual+0.267*H-19.2:0.252*actual+0.473*H-48.3,james:()=>m?1.1*actual-128*(actual/H)**2:1.07*actual-148*(actual/H)**2,devine:()=>(m?50:45.5)+0.9*(H-152.4)}[fm]();kg=Math.max(20,Math.min(kg,actual));
-    $('hnote').innerHTML=`<b>${fm==='devine'?'IBW':'LBW'} usato per i calcoli: ${f(kg)} kg</b> (peso reale ${f(actual)} kg, BMI ${f(bmi)}; formula: ${$('fml').selectedOptions[0].text})`;
+    const fm=$('fml').value,H=h;kg={jan:()=>9270*actual/((m?6680:8780)+(m?216:244)*bmi),hume:()=>m?0.3281*actual+0.33929*H-29.5336:0.29569*actual+0.41813*H-43.2933,boer:()=>m?0.407*actual+0.267*H-19.2:0.252*actual+0.473*H-48.3,james:()=>m?1.1*actual-128*(actual/H)**2:1.07*actual-148*(actual/H)**2}[fm]();kg=Math.max(20,Math.min(kg,actual));
+    $('hnote').innerHTML=`<b>LBW usato per i calcoli: ${f(kg)} kg</b> (peso reale ${f(actual)} kg, BMI ${f(bmi)}; formula: ${$('fml').selectedOptions[0].text})`;
   } else $('hnote').innerHTML=`<b>Peso usato per i calcoli: ${f(kg)} kg</b> (peso reale: inserisci altezza e sesso per calcolare il LBW)`;
   const fac=parseFloat($('fac').value);
   const al=[];
   if(!(actual>=30&&actual<=250))al.push(['e','Peso fuori range (30–250 kg): controlla il valore inserito.']);
   if(!(h>0))al.push(['w','Altezza non inserita: i calcoli usano il peso reale. Nei pazienti obesi questo può portare a un sovradosaggio: inserisci altezza e sesso per il LBW.']);
   else if(h<120||h>220)al.push(['e','Altezza fuori range (120–220 cm): controlla il valore inserito.']);
-  else if(actual/((h/100)**2)>=30)al.push(['w','BMI ≥ 30: dosi calcolate su '+($('fml').value==='devine'?'IBW':'LBW')+', non sul peso reale.']);
+  else if(actual/((h/100)**2)>=30)al.push(['w','BMI ≥ 30: dosi calcolate su LBW, non sul peso reale.']);
   $('alerts').innerHTML=al.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
-  $('chip').textContent=(h>100?($('fml').value==='devine'?'IBW ':'LBW '):'Peso ')+f(kg)+' kg';
+  $('chip').textContent=(h>100?'LBW ':'Peso ')+f(kg)+' kg';
   const s=kg/10;
   const loadMcg0=Math.min(30,Math.max(10,0.25*kg))*fac;
   let ir0=parseFloat(String($('indml').value).replace(',','.'));
